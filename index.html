@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Saturday Boot Sales Around the M25</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+  }
+
+  #map {
+    height: 100vh;
+    width: 100%;
+  }
+
+  .panel {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 1000;
+    background: white;
+    padding: 14px;
+    width: 310px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.35);
+  }
+
+  .panel h2 {
+    margin-top: 0;
+    color: #c40000;
+    font-size: 20px;
+  }
+
+  .sale {
+    border-bottom: 1px solid #ddd;
+    padding: 8px 0;
+    cursor: pointer;
+  }
+
+  .sale:hover {
+    background: #f3f3f3;
+  }
+
+  .sale strong {
+    color: #d00000;
+    text-shadow: 1px 1px 2px black;
+  }
+
+  .postcode {
+    font-weight: bold;
+    color: #111;
+  }
+
+  .leaflet-popup-content strong {
+    color: #d00000;
+  }
+
+  a {
+    color: #005bbb;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div class="panel">
+  <h2>Saturday Boot Sales Around the M25</h2>
+  <div id="saleList"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+const bootSales = [
+  {
+    name: "St Albans Car Boot Sale",
+    postcode: "AL1 1UU",
+    lat: 51.755,
+    lng: -0.336,
+    link: "https://www.countrysidepromotions.co.uk/car-boots/st-albans-car-boot"
+  },
+  {
+    name: "Hatfield / Stanborough Fields Car Boot Sale",
+    postcode: "AL9 5HA",
+    lat: 51.763,
+    lng: -0.235,
+    link: "https://www.facebook.com/StanboroughFieldsCarBootSale/"
+  },
+  {
+    name: "Chelmsford Boot Sale",
+    postcode: "CM1 4QL",
+    lat: 51.746,
+    lng: 0.469,
+    link: "https://www.facebook.com/ChelmsfordBootSale/"
+  },
+  {
+    name: "Rickmansworth Boot Sale",
+    postcode: "WD3 1NB",
+    lat: 51.638,
+    lng: -0.473,
+    link: "https://www.google.com/search?q=Rickmansworth+car+boot+sale+WD3+1NB"
+  },
+  {
+    name: "Brentwood Boot Sale",
+    postcode: "CM15 9NN",
+    lat: 51.620,
+    lng: 0.305,
+    link: "https://www.google.com/search?q=Brentwood+car+boot+sale+CM15+9NN"
+  },
+  {
+    name: "Slough Boot Sale",
+    postcode: "SL3 8NQ",
+    lat: 51.500,
+    lng: -0.554,
+    link: "https://www.google.com/search?q=Slough+car+boot+sale+SL3+8NQ"
+  },
+  {
+    name: "Basildon Boot Sale",
+    postcode: "SS14 3GR",
+    lat: 51.576,
+    lng: 0.489,
+    link: "https://www.google.com/search?q=Basildon+car+boot+sale+SS14+3GR"
+  },
+  {
+    name: "Woking Boot Sale",
+    postcode: "GU22 9BA",
+    lat: 51.316,
+    lng: -0.561,
+    link: "https://www.google.com/search?q=Woking+car+boot+sale+GU22+9BA"
+  },
+  {
+    name: "Dartford Boot Sale",
+    postcode: "DA1 4ND",
+    lat: 51.445,
+    lng: 0.226,
+    link: "https://www.google.com/search?q=Dartford+car+boot+sale+DA1+4ND"
+  },
+  {
+    name: "Gravesend Boot Sale",
+    postcode: "DA12 2JJ",
+    lat: 51.441,
+    lng: 0.370,
+    link: "https://www.google.com/search?q=Gravesend+car+boot+sale+DA12+2JJ"
+  },
+  {
+    name: "Romford Boot Sale",
+    postcode: "RM3 0AR",
+    lat: 51.594,
+    lng: 0.219,
+    link: "https://www.google.com/search?q=Romford+car+boot+sale+RM3+0AR"
+  },
+  {
+    name: "Swanley Boot Sale",
+    postcode: "BR8 7DF",
+    lat: 51.397,
+    lng: 0.174,
+    link: "https://www.google.com/search?q=Swanley+car+boot+sale+BR8+7DF"
+  },
+  {
+    name: "Sevenoaks Boot Sale",
+    postcode: "TN13 1ZZ",
+    lat: 51.278,
+    lng: 0.182,
+    link: "https://www.google.com/search?q=Sevenoaks+car+boot+sale+TN13+1ZZ"
+  },
+  {
+    name: "Esher Boot Sale",
+    postcode: "KT10 9AJ",
+    lat: 51.372,
+    lng: -0.356,
+    link: "https://www.google.com/search?q=Esher+car+boot+sale+KT10+9AJ"
+  },
+  {
+    name: "Epsom Boot Sale",
+    postcode: "KT18 5LQ",
+    lat: 51.313,
+    lng: -0.263,
+    link: "https://www.google.com/search?q=Epsom+car+boot+sale+KT18+5LQ"
+  },
+  {
+    name: "Croydon Boot Sale",
+    postcode: "CR9 4DG",
+    lat: 51.372,
+    lng: -0.098,
+    link: "https://www.google.com/search?q=Croydon+car+boot+sale+CR9+4DG"
+  },
+  {
+    name: "Kingston upon Thames Boot Sale",
+    postcode: "KT1 2AQ",
+    lat: 51.408,
+    lng: -0.306,
+    link: "https://www.google.com/search?q=Kingston+upon+Thames+car+boot+sale+KT1+2AQ"
+  },
+  {
+    name: "Watford Boot Sale",
+    postcode: "WD3 1NB",
+    lat: 51.656,
+    lng: -0.401,
+    link: "https://www.google.com/search?q=Watford+car+boot+sale+WD3+1NB"
+  },
+  {
+    name: "Enfield Boot Sale",
+    postcode: "EN2 9HA",
+    lat: 51.675,
+    lng: -0.091,
+    link: "https://www.google.com/search?q=Enfield+car+boot+sale+EN2+9HA"
+  }
+];
+
+const map = L.map("map").setView([51.50, -0.10], 9);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 18,
+  attribution: "© OpenStreetMap contributors"
+}).addTo(map);
+
+const redIcon = L.divIcon({
+  html: `<div style="
+    width:18px;
+    height:18px;
+    background:red;
+    border-radius:50%;
+    border:2px solid white;
+    box-shadow:2px 2px 5px black;
+  "></div>`,
+  className: "",
+  iconSize: [22, 22],
+  iconAnchor: [11, 11]
+});
+
+const markers = [];
+
+bootSales.forEach((sale, index) => {
+  const marker = L.marker([sale.lat, sale.lng], { icon: redIcon }).addTo(map);
+
+  marker.bindPopup(`
+    <strong>${sale.name}</strong><br>
+    ${sale.postcode}<br>
+    <a href="${sale.link}" target="_blank">Website / social link</a>
+  `);
+
+  markers.push(marker);
+
+  const item = document.createElement("div");
+  item.className = "sale";
+  item.innerHTML = `
+    <strong>${sale.name}</strong><br>
+    <span class="postcode">${sale.postcode}</span><br>
+    <a href="${sale.link}" target="_blank">Open link</a>
+  `;
+
+  item.onclick = () => {
+    map.setView([sale.lat, sale.lng], 13);
+    marker.openPopup();
+  };
+
+  document.getElementById("saleList").appendChild(item);
+});
+</script>
+
+</body>
+</html>
